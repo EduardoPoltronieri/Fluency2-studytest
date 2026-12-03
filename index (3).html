@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Fluency 2 - Ultimate Study Edition</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-inner: #0f172a;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --correct: #10b981;
+      --incorrect: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      background: linear-gradient(135deg, #a855f7, #6366f1, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Module Selector */
+    .module-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .module-btn {
+      flex: 1;
+      background-color: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .module-btn.active {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    select, input[type="text"] {
+      background-color: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .btn {
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .audio-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      margin-left: 8px;
+      vertical-align: middle;
+      transition: transform 0.1s;
+    }
+
+    .audio-btn:hover {
+      transform: scale(1.2);
+    }
+
+    /* Scoreboard & Timer */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+
+    .stat-card {
+      background-color: var(--card-inner);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Timer Bar */
+    .timer-progress-container {
+      width: 100%;
+      height: 6px;
+      background-color: var(--card-inner);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .timer-progress-bar {
+      height: 100%;
+      width: 100%;
+      background-color: var(--accent);
+      transition: width 1s linear, background-color 0.3s;
+    }
+
+    /* Question Container */
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      background-color: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .question-prompt {
+      font-size: 1.25rem;
+      font-weight: 600;
+      text-align: center;
+      margin: 15px 0;
+      padding: 20px;
+      background-color: var(--card-inner);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    .sentence-prompt {
+      font-style: italic;
+      color: #cbd5e1;
+    }
+
+    /* Options / Inputs */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .option-btn {
+      background-color: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: rgba(99, 102, 241, 0.1);
+    }
+
+    .option-btn.correct {
+      background-color: rgba(16, 185, 129, 0.2) !important;
+      border-color: var(--correct) !important;
+      color: #6ee7b7 !important;
+    }
+
+    .option-btn.incorrect {
+      background-color: rgba(239, 68, 68, 0.2) !important;
+      border-color: var(--incorrect) !important;
+      color: #fca5a5 !important;
+    }
+
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .explanation-box {
+      background-color: rgba(99, 102, 241, 0.15);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .explanation-title {
+      font-weight: bold;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+    }
+
+    .input-feedback {
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .input-feedback.correct {
+      display: block;
+      background-color: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--correct);
+      color: #6ee7b7;
+    }
+
+    .input-feedback.incorrect {
+      display: block;
+      background-color: rgba(239, 68, 68, 0.2);
+      border: 1px solid var(--incorrect);
+      color: #fca5a5;
+    }
+
+    /* Dashboard */
+    .dashboard {
+      display: none;
+    }
+
+    .dash-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 8px 16px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: white;
+    }
+
+    .list-container {
+      max-height: 350px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 5px;
+    }
+
+    .list-item {
+      background-color: var(--card-inner);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .list-item.err {
+      border-left: 4px solid var(--incorrect);
+    }
+
+    .list-item.acc {
+      border-left: 4px solid var(--correct);
+    }
+
+    .item-q { font-weight: bold; margin-bottom: 4px; color: var(--text); }
+    .item-ans { color: var(--text-muted); }
+    .item-ans span { color: var(--correct); font-weight: 600; }
+    .item-user-ans { color: var(--incorrect); font-weight: 600; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Fluency 2 - Ultimate Study Edition</h1>
+    <p>Phrasal Verbs, Expressions &amp; Double Object Passive Voice</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Configurações do Quiz -->
+    <div class="card">
+      <div class="module-selector">
+        <button id="mod-vocab-btn" class="module-btn active" onclick="setModule('vocab')">
+          📖 Phrasal Verbs &amp; Expressions
+        </button>
+        <button id="mod-passive-btn" class="module-btn" onclick="setModule('passive')">
+          🔄 Double Object Passive
+        </button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group" id="lesson-group">
+          <label for="lesson-select">Selecione a Lição</label>
+          <select id="lesson-select">
+            <option value="all">Todas as Lições (6 a 10)</option>
+            <option value="6">Lesson 6</option>
+            <option value="7">Lesson 7</option>
+            <option value="8">Lesson 8</option>
+            <option value="9">Lesson 9</option>
+            <option value="10">Lesson 10</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="difficulty-select">Nível de Dificuldade</label>
+          <select id="difficulty-select">
+            <option value="easy">🟢 Fácil (Múltipla Escolha)</option>
+            <option value="medium">🟡 Médio (Completar Frase)</option>
+            <option value="hard">🔴 Difícil (Digitar a Resposta)</option>
+          </select>
+        </div>
+
+        <div class="control-group" id="direction-group">
+          <label for="direction-select">Direção da Pergunta</label>
+          <select id="direction-select">
+            <option value="en-pt">Inglês ➔ Português</option>
+            <option value="pt-en">Português ➔ Inglês</option>
+            <option value="mixed">Misto (Aleatório)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="timer-select">Temporizador (Por Pergunta)</label>
+          <select id="timer-select">
+            <option value="off">⏱️ Desativado</option>
+            <option value="30">⏱️ 30 Segundos</option>
+            <option value="15">⏱️ 15 Segundos (Desafio)</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn btn-full">
+        🔄 Iniciar / Reiniciar Quiz
+      </button>
+    </div>
+
+    <!-- Estatísticas em Tempo Real -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="correct-count" style="color: var(--correct)">0</div>
+        <div class="stat-label">Acertos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="incorrect-count" style="color: var(--incorrect)">0</div>
+        <div class="stat-label">Erros</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="accuracy" style="color: #818cf8">0%</div>
+        <div class="stat-label">Aproveitamento</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="timer-display" style="color: #f59e0b">--</div>
+        <div class="stat-label">Tempo Restante</div>
+      </div>
+    </div>
+
+    <!-- Card Principal do Quiz -->
+    <div id="quiz-card" class="card">
+      <div id="timer-bar-container" class="timer-progress-container hidden">
+        <div id="timer-progress-bar" class="timer-progress-bar"></div>
+      </div>
+
+      <div class="question-header">
+        <span class="badge" id="lesson-badge">Lesson 6</span>
+        <span style="font-size: 0.85rem; color: var(--text-muted);" id="progress-text">Pergunta 1 de 10</span>
+      </div>
+
+      <div class="question-prompt" id="question-prompt">
+        Carregando pergunta...
+      </div>
+
+      <!-- Opções para Fácil e Médio -->
+      <div id="options-container" class="options-grid"></div>
+
+      <!-- Campo para Digitar (Difícil) -->
+      <div id="input-container" class="input-container hidden">
+        <input type="text" id="type-answer" placeholder="Digite sua resposta aqui..." autocomplete="off">
+        <button id="submit-type-btn" class="btn">Confirmar Resposta</button>
+        <div id="input-feedback" class="input-feedback"></div>
+      </div>
+
+      <!-- Caixa de Explicação Gramatical -->
+      <div id="explanation-box" class="explanation-box">
+        <div class="explanation-title">💡 Regra / Explicação Gramatical:</div>
+        <div id="explanation-text"></div>
+      </div>
+
+      <button id="next-btn" class="btn btn-full hidden" style="margin-top: 15px;">
+        Próxima Pergunta ➔
+      </button>
+    </div>
+
+    <!-- Dashboard Final -->
+    <div id="dashboard-card" class="card dashboard">
+      <div class="dash-header">
+        <h2 style="font-size: 1.8rem; margin-bottom: 5px;">🎉 Quiz Concluído!</h2>
+        <p style="color: var(--text-muted)">Veja seu relatório completo de desempenho abaixo</p>
+      </div>
+
+      <div class="dash-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="dash-total">0</div>
+          <div class="stat-label">Total Perguntas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="dash-correct" style="color: var(--correct)">0</div>
+          <div class="stat-label">Acertos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="dash-accuracy" style="color: #818cf8">0%</div>
+          <div class="stat-label">Precisão</div>
+        </div>
+      </div>
+
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="switchTab('errors')">❌ Erros (<span id="dash-err-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('corrects')">✅ Acertos (<span id="dash-acc-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('critical')">⭐ Termos Críticos (<span id="dash-crit-count">0</span>)</button>
+      </div>
+
+      <div id="errors-tab" class="list-container"></div>
+      <div id="corrects-tab" class="list-container hidden"></div>
+      <div id="critical-tab" class="list-container hidden"></div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button id="retry-errors-btn" class="btn" style="flex: 1; background-color: #eab308;">
+          ⚠️ Refazer Apenas Erros
+        </button>
+        <button id="restart-all-btn" class="btn" style="flex: 1;">
+          🔄 Reiniciar Quiz
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // System Web Audio Synth (Sons Interativos Nativos)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+        osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.15); // E5
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'incorrect') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      } else if (type === 'finish') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.5);
+      }
+    }
+
+    // Text To Speech Native Voice
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Banco Vocabulário - Fluency 2 (Lessons 6 to 10)
+    const vocabData = [
+      // LESSON 6
+      {
+        lesson: 6,
+        term: "Move on",
+        translation: "Seguir em frente, prosseguir",
+        sentence: "It's time to ___ and focus on new projects.",
+        note: "Usado quando deixamos uma situação ou etapa para trás e seguimos adiante."
+      },
+      {
+        lesson: 6,
+        term: "Hold back",
+        translation: "Impedir",
+        sentence: "Don't let fear ___ you from trying.",
+        note: "Segurar, conter ou impedir alguém/algo de avançar."
+      },
+      {
+        lesson: 6,
+        term: "Loosen up",
+        translation: "Se soltar",
+        sentence: "Have a seat and ___ a little, you look tense.",
+        note: "Relaxar, ficar mais à vontade e menos tenso."
+      },
+      {
+        lesson: 6,
+        term: "Back up",
+        translation: "Apoiar",
+        sentence: "I will ___ you if they question your decision.",
+        note: "Dar suporte, confirmar ou apoiar alguém em uma situação."
+      },
+      {
+        lesson: 6,
+        term: "Bottle up",
+        translation: "Engolir, guardar para si",
+        sentence: "It isn't healthy to ___ your anger all the time.",
+        note: "Reprimir emoções ou sentimentos sem expressá-los."
+      },
+      {
+        lesson: 6,
+        term: "Blow up",
+        translation: "Explodir, estourar (emocionalmente)",
+        sentence: "He tried to stay calm, but eventually he decided to ___.",
+        note: "Perder a paciência e explodir de raiva."
+      },
+      {
+        lesson: 6,
+        term: "Ups and downs",
+        translation: "Altos e baixos",
+        sentence: "Every relationship has its ___.",
+        note: "Expressão para descrever momentos bons e ruins ao longo do tempo."
+      },
+      {
+        lesson: 6,
+        term: "Where there is a will, there is a way",
+        translation: "Querer é poder",
+        sentence: "Keep practicing; ___.",
+        note: "Ditado que indica que a determinação encontra uma solução."
+      },
+
+      // LESSON 7
+      {
+        lesson: 7,
+        term: "Read through",
+        translation: "Ler tudo, do início ao fim",
+        sentence: "Please ___ the contract before signing it.",
+        note: "Ler um texto inteiro para revisar ou entender todos os detalhes."
+      },
+      {
+        lesson: 7,
+        term: "Make up",
+        translation: "Inventar",
+        sentence: "Did you ___ that excuse or is it true?",
+        note: "Criar uma história, desculpa ou mentira."
+      },
+      {
+        lesson: 7,
+        term: "Pore over",
+        translation: "Estudar com atenção, debruçar-se sobre",
+        sentence: "She spent hours trying to ___ the financial reports.",
+        note: "Analisar documentos ou livros com muito foco e cuidado."
+      },
+      {
+        lesson: 7,
+        term: "Come out",
+        translation: "Estar disponível, ser publicado",
+        sentence: "Their new album is going to ___ next month.",
+        note: "Ser lançado ao público (livro, filme, álbum, notícia)."
+      },
+      {
+        lesson: 7,
+        term: "Make out",
+        translation: "Entender, compreender",
+        sentence: "The handwriting is so messy I can't ___ what it says.",
+        note: "Conseguir decifrar, enxergar ou compreender algo difícil."
+      },
+      {
+        lesson: 7,
+        term: "Hang out",
+        translation: "Ficar à toa, de bobeira",
+        sentence: "We usually ___ at the mall on weekends.",
+        note: "Passar tempo relaxando ou socializando sem compromisso."
+      },
+      {
+        lesson: 7,
+        term: "Face the music",
+        translation: "Encarar as consequências",
+        sentence: "You broke the rules, so now you have to ___.",
+        note: "Assumir a responsabilidade e lidar com as consequências dos próprios atos."
+      },
+      {
+        lesson: 7,
+        term: "Drama queen",
+        translation: "Pessoa excessivamente dramática",
+        sentence: "Don't be such a ___ over a small delay.",
+        note: "Alguém que exagera nas reações emocionais por pouca coisa."
+      },
+
+      // LESSON 8
+      {
+        lesson: 8,
+        term: "Cut off",
+        translation: "Cortar alguém / a ligação",
+        sentence: "Sorry, the line was ___ right in the middle of the call.",
+        note: "Interromper alguém falando ou ter uma ligação telefônica encerrada."
+      },
+      {
+        lesson: 8,
+        term: "Let on",
+        translation: "Divulgar, revelar",
+        sentence: "We planned a surprise party, so don't ___.",
+        note: "Deixar escapar um segredo ou informação confidencial."
+      },
+      {
+        lesson: 8,
+        term: "Open up",
+        translation: "Se abrir, desabafar",
+        sentence: "It took him a while to ___ about his feelings.",
+        note: "Compartilhar pensamentos ou sentimentos pessoais com alguém."
+      },
+      {
+        lesson: 8,
+        term: "Speak up",
+        translation: "Falar sem medo, ser franco",
+        sentence: "If you disagree, please ___ during the meeting.",
+        note: "Expressar sua opinião abertamente ou falar mais alto."
+      },
+      {
+        lesson: 8,
+        term: "Tell off",
+        translation: "Repreender, censurar alguém",
+        sentence: "The coach had to ___ the players for arriving late.",
+        note: "Dar uma bronca em alguém por algo errado que fez."
+      },
+      {
+        lesson: 8,
+        term: "Tune out",
+        translation: "Ignorar algo / alguém",
+        sentence: "He tends to ___ when people start talking about politics.",
+        note: "Desligar a atenção e parar de prestar atenção no que está sendo dito."
+      },
+      {
+        lesson: 8,
+        term: "To put his foot in his mouth",
+        translation: "Falar algo errado, uma bobeira",
+        sentence: "He tends ___ whenever he gets nervous in interviews.",
+        note: "Dizer algo embaraçoso, indelicado ou inadequado sem querer."
+      },
+      {
+        lesson: 8,
+        term: "Keep posted",
+        translation: "Manter alguém informado",
+        sentence: "Send me a message to ___ me on how the interview goes.",
+        note: "Atualizar alguém com as últimas novidades sobre um assunto."
+      },
+
+      // LESSON 9
+      {
+        lesson: 9,
+        term: "Beat up",
+        translation: "Bater em alguém, espancar",
+        sentence: "The muggers threatened to ___ the victim.",
+        note: "Agredir fisicamente alguém com violência."
+      },
+      {
+        lesson: 9,
+        term: "Break into",
+        translation: "Arrombar, invadir",
+        sentence: "Thieves tried to ___ the house while they were away.",
+        note: "Entrar à força em um local fechado (casa, carro, sistema)."
+      },
+      {
+        lesson: 9,
+        term: "Blow up",
+        translation: "Explodir algo",
+        sentence: "The engineers had to ___ the old bridge safely.",
+        note: "Detonar ou destruir algo com explosivos."
+      },
+      {
+        lesson: 9,
+        term: "Do away with",
+        translation: "Eliminar",
+        sentence: "The school decided to ___ outdated dress codes.",
+        note: "Abolir, acabar com uma regra, prática ou objeto."
+      },
+      {
+        lesson: 9,
+        term: "Get away with",
+        translation: "Se safar, sair impune",
+        sentence: "He thought he could ___ cheating on the test.",
+        note: "Fazer algo errado sem ser descoberto ou punido."
+      },
+      {
+        lesson: 9,
+        term: "Lock up",
+        translation: "Trancar, prender alguém",
+        sentence: "Make sure you ___ the front door before leaving.",
+        note: "Trancar bem um lugar ou colocar alguém na prisão."
+      },
+      {
+        lesson: 9,
+        term: "Crime doesn't pay",
+        translation: "O crime não compensa",
+        sentence: "Eventually they got caught, proving that ___.",
+        note: "Expressão indicando que atos ilegais sempre trazem consequências ruins."
+      },
+      {
+        lesson: 9,
+        term: "In cold blood",
+        translation: "A sangue frio, de maneira cruel",
+        sentence: "The crime was committed ___ without remorse.",
+        note: "Agir de forma fria, calculista e sem emoção ou piedade."
+      },
+
+      // LESSON 10
+      {
+        lesson: 10,
+        term: "Carry out",
+        translation: "Desenvolver, fazer",
+        sentence: "The team will ___ a survey next week.",
+        note: "Executar ou realizar uma tarefa, pesquisa ou plano."
+      },
+      {
+        lesson: 10,
+        term: "Drop by",
+        translation: "Passar por algum lugar",
+        sentence: "Feel free to ___ my office anytime you need help.",
+        note: "Fazer uma visita rápida e informal a alguém ou algum lugar."
+      },
+      {
+        lesson: 10,
+        term: "Drop out",
+        translation: "Largar, abandonar",
+        sentence: "She decided to ___ of the course after two months.",
+        note: "Desistir ou sair de um curso, escola ou competição antes do fim."
+      },
+      {
+        lesson: 10,
+        term: "Look after",
+        translation: "Cuidar, tomar conta",
+        sentence: "Can you ___ my dog while I'm on vacation?",
+        note: "Zelar pelo bem-estar de alguém, de um animal ou de algo."
+      },
+      {
+        lesson: 10,
+        term: "Pitch in",
+        translation: "Colaborar, ajudar",
+        sentence: "Everyone needs to ___ to finish the project on time.",
+        note: "Contribuir com esforço ou dinheiro para alcançar um objetivo comum."
+      },
+      {
+        lesson: 10,
+        term: "Make up for",
+        translation: "Compensar",
+        sentence: "He bought flowers to ___ forgetting their anniversary.",
+        note: "Reparar uma falha, perda ou falta com algo positivo."
+      },
+      {
+        lesson: 10,
+        term: "A helping hand",
+        translation: "Uma mão, uma ajuda, um auxílio",
+        sentence: "Neighbors lent ___ after the storm.",
+        note: "Assistência ou apoio oferecido a quem precisa."
+      },
+      {
+        lesson: 10,
+        term: "To do our share",
+        translation: "Fazer nossa parte, nossa parcela",
+        sentence: "We all must agree ___ to protect the environment.",
+        note: "Cumprir com a nossa responsabilidade dentro de um esforço coletivo."
+      }
+    ];
+
+    // Banco Double Object Passive (Two Objects in the Passive Voice)
+    const passiveData = [
+      {
+        active: "They gave Sarah a promotion.",
+        passiveMain: "Sarah was given a promotion.",
+        passiveAlt: "A promotion was given to Sarah.",
+        blankSentence: "Sarah ___ given a promotion.",
+        verbCorrect: "was",
+        wrongVerbs: ["were", "is", "has"],
+        grammarRule: "Double Object Passive: com verbos como 'give', o objeto indireto ('Sarah') pode virar sujeito ('Sarah was given a promotion'), ou o objeto direto ('a promotion') pode virar sujeito com a preposição 'to' ('A promotion was given to Sarah')."
+      },
+      {
+        active: "The company sent us the invoice.",
+        passiveMain: "We were sent the invoice.",
+        passiveAlt: "The invoice was sent to us.",
+        blankSentence: "We ___ sent the invoice.",
+        verbCorrect: "were",
+        wrongVerbs: ["was", "are", "have"],
+        grammarRule: "Double Object Passive: quando o objeto indireto ('us') vira sujeito na voz passiva, ele assume a forma de pronome sujeito ('We') + 'were sent'."
+      },
+      {
+        active: "She teaches the kids English.",
+        passiveMain: "The kids are taught English.",
+        passiveAlt: "English is taught to the kids.",
+        blankSentence: "The kids ___ taught English.",
+        verbCorrect: "are",
+        wrongVerbs: ["is", "was", "were"],
+        grammarRule: "Double Object Passive (Present Simple): 'The kids' (plural) torna-se sujeito e exige 'are' + particípio ('taught'). Com 'English' como sujeito: 'English is taught to the kids'."
+      },
+      {
+        active: "My father bought me a new laptop.",
+        passiveMain: "I was bought a new laptop.",
+        passiveAlt: "A new laptop was bought for me.",
+        blankSentence: "A new laptop ___ bought for me.",
+        verbCorrect: "was",
+        wrongVerbs: ["were", "is", "had"],
+        grammarRule: "Double Object Passive com 'buy': quando o objeto direto ('a new laptop') vira sujeito, usamos a preposição 'for' antes do receptor ('was bought for me')."
+      },
+      {
+        active: "They offered him the manager position.",
+        passiveMain: "He was offered the manager position.",
+        passiveAlt: "The manager position was offered to him.",
+        blankSentence: "He ___ offered the manager position.",
+        verbCorrect: "was",
+        wrongVerbs: ["were", "is", "has"],
+        grammarRule: "Double Object Passive: 'him' passa a sujeito ('He') no passado passivo ('was offered'). Forma alternativa: 'The manager position was offered to him'."
+      },
+      {
+        active: "The teacher handed the students the exams.",
+        passiveMain: "The students were handed the exams.",
+        passiveAlt: "The exams were handed to the students.",
+        blankSentence: "The students ___ handed the exams.",
+        verbCorrect: "were",
+        wrongVerbs: ["was", "are", "been"],
+        grammarRule: "Double Object Passive: verbos com dois objetos como 'hand' permitem promover o receptor ('The students were handed...') ou o objeto direto ('The exams were handed to...')."
+      },
+      {
+        active: "Someone showed them the way out.",
+        passiveMain: "They were shown the way out.",
+        passiveAlt: "The way out was shown to them.",
+        blankSentence: "They ___ shown the way out.",
+        verbCorrect: "were",
+        wrongVerbs: ["was", "are", "did"],
+        grammarRule: "Double Object Passive: 'them' vira 'They' (sujeito plural no passado), levando a 'were shown'. Forma alternativa: 'The way out was shown to them'."
+      },
+      {
+        active: "The hotel manager promised us a discount.",
+        passiveMain: "We were promised a discount.",
+        passiveAlt: "A discount was promised to us.",
+        blankSentence: "We ___ promised a discount.",
+        verbCorrect: "were",
+        wrongVerbs: ["was", "is", "have"],
+        grammarRule: "Double Object Passive: em inglês, promover a pessoa (objeto indireto: 'We were promised a discount') é a construção passiva mais natural."
+      },
+      {
+        active: "He cooked his family a special dinner.",
+        passiveMain: "A special dinner was cooked for his family.",
+        passiveAlt: "His family was cooked a special dinner.",
+        blankSentence: "A special dinner ___ cooked for his family.",
+        verbCorrect: "was",
+        wrongVerbs: ["were", "is", "has"],
+        grammarRule: "Double Object Passive com 'cook': quando o objeto direto ('A special dinner') inicia a frase passiva, usamos a preposição 'for' antes de 'his family'."
+      },
+      {
+        active: "They will pay her a good salary.",
+        passiveMain: "She will be paid a good salary.",
+        passiveAlt: "A good salary will be paid to her.",
+        blankSentence: "She ___ be paid a good salary.",
+        verbCorrect: "will",
+        wrongVerbs: ["was", "is", "has"],
+        grammarRule: "Double Object Passive (Future with Will): mantemos 'will + be + particípio' ('She will be paid a good salary' ou 'A good salary will be paid to her')."
+      },
+      {
+        active: "The jury awarded the writer a prize.",
+        passiveMain: "The writer was awarded a prize.",
+        passiveAlt: "A prize was awarded to the writer.",
+        blankSentence: "A prize ___ awarded to the writer.",
+        verbCorrect: "was",
+        wrongVerbs: ["were", "are", "had"],
+        grammarRule: "Double Object Passive: o verbo 'award' aceita dois objetos; ao usar o objeto direto como sujeito, inserimos 'to' antes do receptor ('was awarded to the writer')."
+      },
+      {
+        active: "Someone told me the secret yesterday.",
+        passiveMain: "I was told the secret yesterday.",
+        passiveAlt: "The secret was told to me yesterday.",
+        blankSentence: "I ___ told the secret yesterday.",
+        verbCorrect: "was",
+        wrongVerbs: ["were", "am", "have"],
+        grammarRule: "Double Object Passive: 'me' torna-se sujeito ('I') + 'was told'. A outra forma possível é 'The secret was told to me yesterday'."
+      },
+      {
+        active: "They are lending John some money.",
+        passiveMain: "John is being lent some money.",
+        passiveAlt: "Some money is being lent to John.",
+        blankSentence: "John ___ being lent some money.",
+        verbCorrect: "is",
+        wrongVerbs: ["was", "are", "has"],
+        grammarRule: "Double Object Passive (Present Continuous): estrutura 'am/is/are + being + particípio' ('John is being lent some money')."
+      },
+      {
+        active: "She made her brother a birthday cake.",
+        passiveMain: "A birthday cake was made for her brother.",
+        passiveAlt: "Her brother was made a birthday cake.",
+        blankSentence: "A birthday cake ___ made for her brother.",
+        verbCorrect: "was",
+        wrongVerbs: ["were", "is", "been"],
+        grammarRule: "Double Object Passive com 'make': ao promover o objeto direto ('A birthday cake'), utiliza-se a preposição 'for' ('was made for her brother')."
+      },
+      {
+        active: "The bank has granted them a loan.",
+        passiveMain: "They have been granted a loan.",
+        passiveAlt: "A loan has been granted to them.",
+        blankSentence: "They ___ been granted a loan.",
+        verbCorrect: "have",
+        wrongVerbs: ["has", "were", "are"],
+        grammarRule: "Double Object Passive (Present Perfect): 'them' vira 'They' (plural), exigindo 'have been + particípio' ('They have been granted a loan')."
+      }
+    ];
+
+    // Estado Geral da Aplicação
+    let currentModule = 'vocab';
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = { correct: 0, incorrect: 0 };
+    let history = [];
+
+    // Temporizador
+    let timerInterval = null;
+    let timeLeft = 0;
+    let totalTimeAllowed = 0;
+
+    // Gerenciador de Erros Críticos (LocalStorage)
+    let criticalTracker = JSON.parse(localStorage.getItem('fluency2_critical_v2')) || {};
+
+    // Elementos DOM
+    const lessonGroup = document.getElementById('lesson-group');
+    const directionGroup = document.getElementById('direction-group');
+    const lessonSelect = document.getElementById('lesson-select');
+    const difficultySelect = document.getElementById('difficulty-select');
+    const directionSelect = document.getElementById('direction-select');
+    const timerSelect = document.getElementById('timer-select');
+    const startBtn = document.getElementById('start-btn');
+
+    const correctCountEl = document.getElementById('correct-count');
+    const incorrectCountEl = document.getElementById('incorrect-count');
+    const accuracyEl = document.getElementById('accuracy');
+    const timerDisplay = document.getElementById('timer-display');
+    const timerBarContainer = document.getElementById('timer-bar-container');
+    const timerProgressBar = document.getElementById('timer-progress-bar');
+
+    const quizCard = document.getElementById('quiz-card');
+    const dashboardCard = document.getElementById('dashboard-card');
+
+    const lessonBadge = document.getElementById('lesson-badge');
+    const progressText = document.getElementById('progress-text');
+    const questionPrompt = document.getElementById('question-prompt');
+    const optionsContainer = document.getElementById('options-container');
+
+    const inputContainer = document.getElementById('input-container');
+    const typeAnswerInput = document.getElementById('type-answer');
+    const submitTypeBtn = document.getElementById('submit-type-btn');
+    const inputFeedback = document.getElementById('input-feedback');
+    const explanationBox = document.getElementById('explanation-box');
+    const explanationText = document.getElementById('explanation-text');
+
+    const nextBtn = document.getElementById('next-btn');
+
+    function setModule(mod) {
+      currentModule = mod;
+      document.getElementById('mod-vocab-btn').classList.toggle('active', mod === 'vocab');
+      document.getElementById('mod-passive-btn').classList.toggle('active', mod === 'passive');
+
+      if (mod === 'passive') {
+        lessonGroup.classList.add('hidden');
+        directionGroup.classList.add('hidden');
+      } else {
+        lessonGroup.classList.remove('hidden');
+        directionGroup.classList.remove('hidden');
+      }
+
+      initQuiz();
+    }
+
+    startBtn.addEventListener('click', () => initQuiz());
+    nextBtn.addEventListener('click', () => nextQuestion());
+    submitTypeBtn.addEventListener('click', () => handleTypeAnswer());
+
+    typeAnswerInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleTypeAnswer();
+    });
+
+    document.getElementById('restart-all-btn').addEventListener('click', () => initQuiz());
+    document.getElementById('retry-errors-btn').addEventListener('click', () => retryErrors());
+
+    function initQuiz(customItems = null) {
+      clearInterval(timerInterval);
+
+      let filtered = [];
+
+      if (customItems) {
+        filtered = customItems;
+      } else {
+        if (currentModule === 'vocab') {
+          const selectedLesson = lessonSelect.value;
+          filtered = selectedLesson === 'all'
+            ? [...vocabData]
+            : vocabData.filter(item => item.lesson == selectedLesson);
+        } else {
+          filtered = [...passiveData];
+        }
+      }
+
+      if (filtered.length === 0) {
+        alert("Nenhuma questão disponível para esta combinação!");
+        return;
+      }
+
+      currentQuestions = filtered.sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      score = { correct: 0, incorrect: 0 };
+      history = [];
+
+      updateScoreboard();
+
+      quizCard.classList.remove('hidden');
+      dashboardCard.classList.add('hidden');
+
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timerInterval);
+      nextBtn.classList.add('hidden');
+      explanationBox.style.display = 'none';
+      inputFeedback.className = 'input-feedback';
+      inputFeedback.style.display = 'none';
+      typeAnswerInput.value = '';
+      typeAnswerInput.disabled = false;
+      submitTypeBtn.disabled = false;
+
+      const q = currentQuestions[currentIndex];
+      const diff = difficultySelect.value;
+
+      progressText.textContent = `Pergunta ${currentIndex + 1} de ${currentQuestions.length}`;
+
+      if (currentModule === 'vocab') {
+        const dir = getDirection(directionSelect.value);
+        q.currentDir = dir;
+        lessonBadge.textContent = `Lesson ${q.lesson}`;
+
+        if (diff === 'easy') {
+          optionsContainer.classList.remove('hidden');
+          inputContainer.classList.add('hidden');
+
+          if (dir === 'en-pt') {
+            questionPrompt.innerHTML = `Qual a tradução para:<br><strong style="color: #a855f7; font-size: 1.5rem;">${q.term}</strong> <button class="audio-btn" onclick="speakText('${q.term.replace(/'/g, "\'")}')">🔊</button>`;
+            renderOptions(q.translation, 'pt');
+          } else {
+            questionPrompt.innerHTML = `Qual a expressão/phrasal verb para:<br><strong style="color: #a855f7; font-size: 1.5rem;">${q.translation}</strong>`;
+            renderOptions(q.term, 'en');
+          }
+        } else if (diff === 'medium') {
+          optionsContainer.classList.remove('hidden');
+          inputContainer.classList.add('hidden');
+
+          const formattedSentence = q.sentence.replace('___', '<span style="color:#6366f1; text-decoration: underline;">___</span>');
+          const fullSentenceForAudio = q.sentence.replace('___', q.term).replace(/'/g, "\'");
+          questionPrompt.innerHTML = `
+            <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">ESCOLHA A EXPRESSÃO CORRETA PARA ENCAIXAR NA FRASE:</div>
+            <div class="sentence-prompt">"${formattedSentence}" <button class="audio-btn" onclick="speakText('${fullSentenceForAudio}')">🔊</button></div>
+          `;
+
+          renderOptions(q.term, 'en');
+        } else if (diff === 'hard') {
+          optionsContainer.classList.add('hidden');
+          inputContainer.classList.remove('hidden');
+
+          if (dir === 'en-pt') {
+            questionPrompt.innerHTML = `Digite a tradução em português para:<br><strong style="color: #a855f7; font-size: 1.5rem;">${q.term}</strong> <button class="audio-btn" onclick="speakText('${q.term.replace(/'/g, "\'")}')">🔊</button>`;
+          } else {
+            questionPrompt.innerHTML = `Digite o phrasal verb/expressão para:<br><strong style="color: #a855f7; font-size: 1.5rem;">${q.translation}</strong>`;
+          }
+        }
+      } else {
+        // DOUBLE OBJECT PASSIVE
+        lessonBadge.textContent = `Double Object Passive`;
+
+        if (diff === 'easy') {
+          optionsContainer.classList.remove('hidden');
+          inputContainer.classList.add('hidden');
+
+          questionPrompt.innerHTML = `
+            <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">CONVERTA PARA DOUBLE OBJECT PASSIVE:</div>
+            <div class="sentence-prompt">"${q.active}" <button class="audio-btn" onclick="speakText('${q.active.replace(/'/g, "\'")}')">🔊</button></div>
+          `;
+
+          renderPassiveOptions(q.passiveMain);
+        } else if (diff === 'medium') {
+          optionsContainer.classList.remove('hidden');
+          inputContainer.classList.add('hidden');
+
+          const blankSentenceFormatted = q.blankSentence.replace('___', '<span style="color:#6366f1; text-decoration: underline;">___</span>');
+
+          questionPrompt.innerHTML = `
+            <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">COMPLETE A ESTRUTURA DA VOZ PASSIVA:</div>
+            <div style="font-size: 1rem; color: var(--text-muted); margin-bottom: 12px;">Active: "${q.active}" <button class="audio-btn" onclick="speakText('${q.active.replace(/'/g, "\'")}')">🔊</button></div>
+            <div class="sentence-prompt">"${blankSentenceFormatted}"</div>
+          `;
+
+          renderPassiveVerbOptions(q.verbCorrect, q.wrongVerbs);
+        } else if (diff === 'hard') {
+          optionsContainer.classList.add('hidden');
+          inputContainer.classList.remove('hidden');
+
+          questionPrompt.innerHTML = `
+            <div style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px;">ESCREVA A FRASE NA VOZ PASSIVA (QUALQUER UMA DAS DUAS FORMAS):</div>
+            <div class="sentence-prompt">"${q.active}" <button class="audio-btn" onclick="speakText('${q.active.replace(/'/g, "\'")}')">🔊</button></div>
+          `;
+        }
+      }
+
+      startTimer();
+    }
+
+    function startTimer() {
+      const mode = timerSelect.value;
+      if (mode === 'off') {
+        timerBarContainer.classList.add('hidden');
+        timerDisplay.textContent = '--';
+        return;
+      }
+
+      timerBarContainer.classList.remove('hidden');
+      totalTimeAllowed = parseInt(mode, 10);
+      timeLeft = totalTimeAllowed;
+
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = `${timeLeft}s`;
+      const perc = (timeLeft / totalTimeAllowed) * 100;
+      timerProgressBar.style.width = `${perc}%`;
+
+      if (perc > 50) {
+        timerProgressBar.style.backgroundColor = 'var(--accent)';
+      } else if (perc > 20) {
+        timerProgressBar.style.backgroundColor = '#f59e0b';
+      } else {
+        timerProgressBar.style.backgroundColor = 'var(--incorrect)';
+      }
+    }
+
+    function handleTimeOut() {
+      playSound('incorrect');
+      score.incorrect++;
+
+      const currentQ = currentQuestions[currentIndex];
+      recordCriticalError(currentQ);
+
+      const diff = difficultySelect.value;
+      if (diff === 'hard') {
+        typeAnswerInput.disabled = true;
+        submitTypeBtn.disabled = true;
+        inputFeedback.className = 'input-feedback incorrect';
+        inputFeedback.innerHTML = `⏰ <strong>Tempo Esgotado!</strong>`;
+      } else {
+        const buttons = optionsContainer.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+      }
+
+      history.push({
+        question: currentQ,
+        userAnswer: 'Tempo Esgotado',
+        correctAnswer: currentModule === 'vocab' ? currentQ.term : `${currentQ.passiveMain} / ${currentQ.passiveAlt}`,
+        isCorrect: false
+      });
+
+      showExplanation(currentQ);
+      updateScoreboard();
+      nextBtn.classList.remove('hidden');
+    }
+
+    function renderOptions(correctAnswer, targetType) {
+      optionsContainer.innerHTML = '';
+
+      let pool = vocabData.map(item => targetType === 'pt' ? item.translation : item.term);
+      pool = [...new Set(pool)].filter(ans => ans !== correctAnswer);
+
+      let wrongOptions = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+      let allOptions = [correctAnswer, ...wrongOptions].sort(() => Math.random() - 0.5);
+
+      allOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+        btn.onclick = () => handleOptionSelect(btn, opt, correctAnswer);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function renderPassiveOptions(correctAnswer) {
+      optionsContainer.innerHTML = '';
+
+      let pool = passiveData.map(item => item.passiveMain).filter(ans => ans !== correctAnswer);
+      let wrongOptions = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+      let allOptions = [correctAnswer, ...wrongOptions].sort(() => Math.random() - 0.5);
+
+      allOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+        btn.onclick = () => handleOptionSelect(btn, opt, correctAnswer);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function renderPassiveVerbOptions(correctVerb, wrongVerbs) {
+      optionsContainer.innerHTML = '';
+
+      let allOptions = [correctVerb, ...wrongVerbs].sort(() => Math.random() - 0.5);
+
+      allOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span>${opt}</span><span class="icon"></span>`;
+        btn.onclick = () => handleOptionSelect(btn, opt, correctVerb);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleOptionSelect(selectedBtn, selectedValue, correctAnswer) {
+      clearInterval(timerInterval);
+
+      const buttons = optionsContainer.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = selectedValue === correctAnswer;
+      const currentQ = currentQuestions[currentIndex];
+
+      if (isCorrect) {
+        playSound('correct');
+        selectedBtn.classList.add('correct');
+        score.correct++;
+      } else {
+        playSound('incorrect');
+        selectedBtn.classList.add('incorrect');
+        score.incorrect++;
+        recordCriticalError(currentQ);
+        buttons.forEach(b => {
+          if (b.textContent.trim() === correctAnswer) {
+            b.classList.add('correct');
+          }
+        });
+      }
+
+      history.push({
+        question: currentQ,
+        userAnswer: selectedValue,
+        correctAnswer: correctAnswer,
+        isCorrect: isCorrect
+      });
+
+      showExplanation(currentQ);
+      updateScoreboard();
+      nextBtn.classList.remove('hidden');
+    }
+
+    function handleTypeAnswer() {
+      clearInterval(timerInterval);
+
+      const userVal = typeAnswerInput.value.trim();
+      if (!userVal) return;
+
+      const currentQ = currentQuestions[currentIndex];
+      const normalizedUser = normalizeString(userVal);
+      let isCorrect = false;
+      let displayExpected = "";
+
+      if (currentModule === 'vocab') {
+        const dir = currentQ.currentDir || directionSelect.value;
+        if (dir === 'en-pt') {
+          displayExpected = currentQ.translation;
+          const acceptedParts = currentQ.translation.split(/[,/]/).map(s => normalizeString(s));
+          isCorrect = normalizedUser === normalizeString(currentQ.translation) || acceptedParts.includes(normalizedUser);
+        } else {
+          displayExpected = currentQ.term;
+          isCorrect = normalizedUser === normalizeString(currentQ.term);
+        }
+      } else {
+        displayExpected = `${currentQ.passiveMain} (ou: ${currentQ.passiveAlt})`;
+        isCorrect =
+          normalizedUser === normalizeString(currentQ.passiveMain) ||
+          normalizedUser === normalizeString(currentQ.passiveAlt);
+      }
+
+      typeAnswerInput.disabled = true;
+      submitTypeBtn.disabled = true;
+
+      if (isCorrect) {
+        playSound('correct');
+        score.correct++;
+        inputFeedback.className = 'input-feedback correct';
+        inputFeedback.innerHTML = `<strong>Resposta Correta!</strong> 🎉<br><span style="font-size:0.85rem;">Formas aceitas: ${displayExpected}</span>`;
+      } else {
+        playSound('incorrect');
+        score.incorrect++;
+        recordCriticalError(currentQ);
+        inputFeedback.className = 'input-feedback incorrect';
+        inputFeedback.innerHTML = `<strong>Incorreto!</strong> Esperado: <strong>${displayExpected}</strong>`;
+      }
+
+      history.push({
+        question: currentQ,
+        userAnswer: userVal,
+        correctAnswer: displayExpected,
+        isCorrect: isCorrect
+      });
+
+      showExplanation(currentQ);
+      updateScoreboard();
+      nextBtn.classList.remove('hidden');
+    }
+
+    function showExplanation(q) {
+      explanationBox.style.display = 'block';
+      if (currentModule === 'vocab') {
+        explanationText.textContent = `${q.term} (${q.translation}): ${q.note}`;
+      } else {
+        explanationText.innerHTML = `${q.grammarRule}<br><strong>Forma 1:</strong> ${q.passiveMain}<br><strong>Forma 2:</strong> ${q.passiveAlt}`;
+      }
+    }
+
+    function recordCriticalError(q) {
+      const key = currentModule === 'vocab' ? q.term : q.active;
+      if (!criticalTracker[key]) {
+        criticalTracker[key] = {
+          title: key,
+          module: currentModule,
+          count: 0,
+          detail: currentModule === 'vocab'
+            ? `${q.term} = ${q.translation}`
+            : `${q.active} ➔ ${q.passiveMain} / ${q.passiveAlt}`
+        };
+      }
+      criticalTracker[key].count++;
+      localStorage.setItem('fluency2_critical_v2', JSON.stringify(criticalTracker));
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < currentQuestions.length) {
+        loadQuestion();
+      } else {
+        playSound('finish');
+        renderDashboard();
+      }
+    }
+
+    function updateScoreboard() {
+      correctCountEl.textContent = score.correct;
+      incorrectCountEl.textContent = score.incorrect;
+
+      const total = score.correct + score.incorrect;
+      const perc = total > 0 ? Math.round((score.correct / total) * 100) : 0;
+      accuracyEl.textContent = `${perc}%`;
+    }
+
+    function renderDashboard() {
+      quizCard.classList.add('hidden');
+      dashboardCard.classList.remove('hidden');
+
+      const total = history.length;
+      const accPerc = total > 0 ? Math.round((score.correct / total) * 100) : 0;
+
+      document.getElementById('dash-total').textContent = total;
+      document.getElementById('dash-correct').textContent = score.correct;
+      document.getElementById('dash-accuracy').textContent = `${accPerc}%`;
+
+      const errors = history.filter(h => !h.isCorrect);
+      const corrects = history.filter(h => h.isCorrect);
+
+      document.getElementById('dash-err-count').textContent = errors.length;
+      document.getElementById('dash-acc-count').textContent = corrects.length;
+
+      const retryBtn = document.getElementById('retry-errors-btn');
+      retryBtn.style.display = errors.length === 0 ? 'none' : 'inline-flex';
+
+      const errorsTab = document.getElementById('errors-tab');
+      errorsTab.innerHTML = errors.length === 0
+        ? '<div style="text-align:center; padding: 20px; color: var(--text-muted);">Nenhum erro cometido! Parabéns! 🎉</div>'
+        : errors.map(e => `
+            <div class="list-item err">
+              <div class="item-q">${currentModule === 'vocab' ? `Lesson ${e.question.lesson}: ${e.question.term}` : `Active: ${e.question.active}`}</div>
+              <div class="item-ans">Sua resposta: <span class="item-user-ans">${e.userAnswer || 'Vazio/Tempo Esgotado'}</span> | Correto: <span>${e.correctAnswer}</span></div>
+            </div>
+          `).join('');
+
+      const correctsTab = document.getElementById('corrects-tab');
+      correctsTab.innerHTML = corrects.length === 0
+        ? '<div style="text-align:center; padding: 20px; color: var(--text-muted);">Nenhum acerto nesta rodada.</div>'
+        : corrects.map(c => `
+            <div class="list-item acc">
+              <div class="item-q">${currentModule === 'vocab' ? `Lesson ${c.question.lesson}: ${c.question.term}` : `Active: ${c.question.active}`}</div>
+              <div class="item-ans">Resposta: <span>${c.correctAnswer}</span></div>
+            </div>
+          `).join('');
+
+      // Aba Termos Críticos Salva no LocalStorage
+      const critList = Object.values(criticalTracker).sort((a, b) => b.count - a.count);
+      document.getElementById('dash-crit-count').textContent = critList.length;
+
+      const criticalTab = document.getElementById('critical-tab');
+      criticalTab.innerHTML = critList.length === 0
+        ? '<div style="text-align:center; padding: 20px; color: var(--text-muted);">Você ainda não tem termos com erros acumulados.</div>'
+        : critList.map(item => `
+            <div class="list-item err">
+              <div class="item-q">${item.title} <span style="font-size:0.75rem; color:#f59e0b;">(${item.count} erros históricos)</span></div>
+              <div class="item-ans">${item.detail}</div>
+            </div>
+          `).join('');
+    }
+
+    function switchTab(tab) {
+      const errTab = document.getElementById('errors-tab');
+      const accTab = document.getElementById('corrects-tab');
+      const critTab = document.getElementById('critical-tab');
+      const btns = document.querySelectorAll('.tab-btn');
+
+      errTab.classList.add('hidden');
+      accTab.classList.add('hidden');
+      critTab.classList.add('hidden');
+      btns.forEach(b => b.classList.remove('active'));
+
+      if (tab === 'errors') {
+        errTab.classList.remove('hidden');
+        btns[0].classList.add('active');
+      } else if (tab === 'corrects') {
+        accTab.classList.remove('hidden');
+        btns[1].classList.add('active');
+      } else if (tab === 'critical') {
+        critTab.classList.remove('hidden');
+        btns[2].classList.add('active');
+      }
+    }
+
+    function retryErrors() {
+      const errorQuestions = history.filter(h => !h.isCorrect).map(h => h.question);
+      if (errorQuestions.length > 0) {
+        initQuiz(errorQuestions);
+      }
+    }
+
+    function getDirection(val) {
+      if (val === 'mixed') {
+        return Math.random() > 0.5 ? 'en-pt' : 'pt-en';
+      }
+      return val;
+    }
+
+    function normalizeString(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-z0-9\s]/g, "")
+        .trim();
+    }
+
+    initQuiz();
+  </script>
+</body>
+</html>
